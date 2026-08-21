@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Labirint to Mobile 2D v1.20</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: #0f0f1a;
+      color: #eee;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== MENU ===== */
+    #menu {
+      text-align: center;
+      padding: 16px;
+      width: 100%;
+      max-width: 400px;
+    }
+    #menu h1 {
+      font-size: 1.9rem;
+      margin-bottom: 4px;
+      color: #ffd700;
+      text-shadow: 0 0 12px #ffd70088;
+      line-height: 1.2;
+      padding: 0 10px;
+    }
+    #menu .subtitle {
+      font-size: 0.95rem;
+      color: #aaa;
+      margin-bottom: 20px;
+    }
+    .stat {
+      font-size: 1.15rem;
+      margin: 8px 0;
+      background: #1a1a2e;
+      padding: 10px 18px;
+      border-radius: 12px;
+      display: inline-block;
+      min-width: 190px;
+    }
+    .stat span {
+      color: #ffd700;
+      font-weight: bold;
+    }
+    .menu-btn {
+      display: block;
+      width: 82%;
+      max-width: 280px;
+      margin: 12px auto;
+      padding: 14px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .menu-btn:active { transform: scale(0.96); }
+    #playBtn {
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      color: #111;
+    }
+    #shopBtn {
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: white;
+    }
+    #resetBtn {
+      background: #333;
+      color: #ccc;
+      font-size: 0.95rem;
+      padding: 11px;
+    }
+    .diff-btn {
+      padding: 8px 14px;
+      border: 2px solid #444;
+      border-radius: 10px;
+      background: #1a1a2e;
+      color: #ccc;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .diff-btn.active {
+      border-color: #ffd700;
+      background: #2a2a1a;
+      color: #ffd700;
+    }
+    .diff-btn[data-diff="easy"].active { border-color: #22c55e; color: #22c55e; background: #0f2a1a; }
+    .diff-btn[data-diff="hard"].active { border-color: #ef4444; color: #ef4444; background: #2a0f0f; }
+
+    /* ===== SHOP ===== */
+    #shop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0f0f1a;
+      z-index: 30;
+      overflow-y: auto;
+      padding: 16px;
+      text-align: center;
+    }
+    #shop h2 {
+      color: #ffd700;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    #shop .coins-line {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+    }
+    #shop .coins-line span { color: #ffd700; font-weight: bold; }
+    .skin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 340px;
+      margin: 0 auto 20px;
+    }
+    .skin-card {
+      background: #1a1a2e;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 2px solid transparent;
+    }
+    .skin-card.selected {
+      border-color: #ffd700;
+    }
+    .skin-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .skin-preview.circle {
+      border-radius: 50%;
+    }
+    .skin-info {
+      flex: 1;
+      text-align: left;
+    }
+    .skin-info .name {
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+    .skin-info .price {
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    .skin-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .skin-btn.buy {
+      background: #22c55e;
+      color: #111;
+    }
+    .skin-btn.select {
+      background: #3b82f6;
+      color: white;
+    }
+    .skin-btn.owned {
+      background: #333;
+      color: #888;
+    }
+    .skin-btn.equipped {
+      background: #ffd700;
+      color: #111;
+    }
+    #closeShopBtn {
+      margin-top: 10px;
+      background: #333;
+      color: white;
+      width: 70%;
+      max-width: 240px;
+    }
+    .noads-card {
+      background: linear-gradient(135deg, #1a1a2e, #2a1a3e);
+      border: 1px solid #a855f7;
+      margin-top: 8px;
+    }
+
+    /* ===== GAME ===== */
+    #game {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 12px;
+    }
+    #hud {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+    #hud span {
+      color: #ffd700;
+      font-weight: bold;
+    }
+    canvas {
+      background: #0a0a14;
+      border-radius: 8px;
+      touch-action: none;
+      max-width: 96vw;
+      max-height: 55vh;
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-areas:
+        ". up ."
+        "left down right";
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      width: 260px;
+      margin-top: 6px;
+    }
+    .ctrl-btn {
+      width: 74px;
+      height: 74px;
+      border: none;
+      border-radius: 16px;
+      background: #222;
+      color: white;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #111;
+    }
+    .ctrl-btn:active, .ctrl-btn.held {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #111;
+      background: #444;
+    }
+    #btnUp    { grid-area: up; }
+    #btnLeft  { grid-area: left; }
+    #btnDown  { grid-area: down; }
+    #btnRight { grid-area: right; }
+
+    #winOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      text-align: center;
+      overflow: hidden;
+    }
+    #winOverlay h2 {
+      font-size: 2.2rem;
+      color: #ffd700;
+      margin-bottom: 10px;
+    }
+    #winOverlay p {
+      font-size: 1.3rem;
+      margin-bottom: 24px;
+    }
+    #nextBtn {
+      padding: 14px 40px;
+      font-size: 1.3rem;
+      background: #ffd700;
+      color: #111;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN MENU -->
+  <div id="menu" style="position:relative;">
+    <button id="spinMenuBtn" title="Spin" style="position:absolute; top:8px; right:8px; width:48px; height:48px; border-radius:50%; border:2px solid #ffd700; background:linear-gradient(135deg,#1a1a2e,#2a1a3e); color:#ffd700; font-size:1.4rem; cursor:pointer; z-index:5;">🎡</button>
+    <h1>Labirint to Mobile 2D</h1>
+    <div class="subtitle">v1.20 — Лабиринт ойыны</div>
+    <div class="stat">Монеталар: <span id="menuCoins">0</span></div>
+    <div class="stat">Деңгей: <span id="menuLevel">1</span> / 100</div>
+
+    <button class="menu-btn" id="playBtn">Ойнау</button>
+    <button class="menu-btn" id="shopBtn">Shop 🛒</button>
+    <button class="menu-btn" id="settingsBtn" style="background:linear-gradient(135deg,#64748b,#475569);color:white;">Баптаулар ⚙️</button>
+    <button class="menu-btn" id="resetBtn">Прогресті нөлдеу</button>
+  </div>
+
+  <!-- SPIN MODAL -->
+  <div id="spinModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:40; flex-direction:column; align-items:center; justify-content:center;">
+    <div style="position:relative; width:280px; height:280px;">
+      <!-- pointer -->
+      <div style="position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:5; font-size:1.6rem; color:#ffd700; text-shadow:0 2px 4px #000;">▼</div>
+      <canvas id="spinCanvas" width="280" height="280" style="border-radius:50%;"></canvas>
+    </div>
+    <button id="doSpinBtn" style="margin-top:18px; width:70px; height:70px; border-radius:50%; border:none; background:#22c55e; color:#111; font-weight:bold; font-size:0.95rem; cursor:pointer; box-shadow:0 4px 0 #15803d;">Айналдыру</button>
+    <div id="spinTimerInfo" style="margin-top:12px; color:#aaa; font-size:0.9rem;"></div>
+    <button id="closeSpinBtn" style="margin-top:16px; padding:10px 28px; border:none; border-radius:10px; background:#333; color:#ccc; cursor:pointer;">Жабу</button>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settings" style="display:none; position:fixed; inset:0; background:#0f0f1a; z-index:30; overflow-y:auto; padding:20px; text-align:center;">
+    <h2 style="color:#ffd700; font-size:1.8rem; margin-bottom:20px;">Баптаулар ⚙️</h2>
+    
+    <div style="max-width:320px; margin:0 auto; text-align:left;">
+      <div style="margin-bottom:20px;">
+        <div style="color:#aaa; margin-bottom:8px;">Қиындық:</div>
+        <div id="diffButtons" style="display:flex; gap:8px; justify-content:center;">
+          <button class="diff-btn" data-diff="easy">Easy</button>
+          <button class="diff-btn" data-diff="normal">Normal</button>
+          <button class="diff-btn" data-diff="hard">Hard</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px; background:#1a1a2e; padding:14px; border-radius:12px;">
+        <label style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Неон эффекті</span>
+          <input type="checkbox" id="neonToggle" checked style="width:22px;height:22px;">
+        </label>
+      </div>
+
+      <div style="margin-bottom:20px; background:#1a1a2e; padding:14px; border-radius:12px;">
+        <label style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Pac-Man дыбысы</span>
+          <input type="checkbox" id="soundToggle" checked style="width:22px;height:22px;">
+        </label>
+      </div>
+    </div>
+
+    <button class="menu-btn" id="closeSettingsBtn" style="margin-top:20px; background:#333; color:white; width:70%;">← Артқа</button>
+  </div>
+
+  <!-- SHOP -->
+  <div id="shop">
+    <h2>Shop</h2>
+    <div class="coins-line">Монеталар: <span id="shopCoins">0</span></div>
+    
+    <!-- Coins section -->
+    <div style="max-width:340px; margin:16px auto; text-align:left;">
+      <div style="background:linear-gradient(135deg,#1a1a2e,#2a1a3e); border:1px solid #ffd70055; border-radius:14px; padding:14px;">
+        <div style="color:#ffd700; font-weight:bold; font-size:1.25rem; margin-bottom:12px; text-align:center;">Coins</div>
+        <div id="coinPackages" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="font-size:0.72rem; color:#888; margin-top:10px; text-align:center;">* Демо — нақты төлем жоқ</div>
+      </div>
+    </div>
+
+    <!-- Spin section -->
+    <div style="max-width:340px; margin:16px auto; text-align:left;">
+      <div style="background:linear-gradient(135deg,#1a1a2e,#1a2a1e); border:1px solid #22c55e55; border-radius:14px; padding:14px;">
+        <div style="color:#22c55e; font-weight:bold; font-size:1.25rem; margin-bottom:8px; text-align:center;">Spin 🎡</div>
+        <div style="text-align:center; color:#aaa; font-size:0.9rem; margin-bottom:10px;">Спин: <span id="shopSpins" style="color:#22c55e;font-weight:bold;">0</span></div>
+        <div id="spinPackages" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="font-size:0.72rem; color:#888; margin-top:10px; text-align:center;">* Демо — нақты төлем жоқ</div>
+      </div>
+    </div>
+
+    <!-- Shield section -->
+    <div style="max-width:340px; margin:16px auto; text-align:left;">
+      <div style="background:linear-gradient(135deg,#1a1a2e,#1a1a3e); border:1px solid #3b82f655; border-radius:14px; padding:14px;">
+        <div style="color:#3b82f6; font-weight:bold; font-size:1.25rem; margin-bottom:8px; text-align:center;">Щит 🛡️</div>
+        <div style="text-align:center; color:#aaa; font-size:0.9rem; margin-bottom:10px;">Щит: <span id="shopShields" style="color:#3b82f6;font-weight:bold;">0</span></div>
+        <div id="shieldPackages" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="font-size:0.72rem; color:#888; margin-top:10px; text-align:center;">* 10 сек · 1 рет құтқарады · Демо</div>
+      </div>
+    </div>
+
+    <!-- Speed section -->
+    <div style="max-width:340px; margin:16px auto; text-align:left;">
+      <div style="background:linear-gradient(135deg,#1a1a2e,#2a1a1a); border:1px solid #f9731655; border-radius:14px; padding:14px;">
+        <div style="color:#f97316; font-weight:bold; font-size:1.25rem; margin-bottom:8px; text-align:center;">Speed ⚡</div>
+        <div style="text-align:center; color:#aaa; font-size:0.9rem; margin-bottom:10px;">Speed: <span id="shopSpeeds" style="color:#f97316;font-weight:bold;">0</span></div>
+        <div id="speedPackages" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="font-size:0.72rem; color:#888; margin-top:10px; text-align:center;">* 1 рет жылдам жүру · Демо</div>
+      </div>
+    </div>
+
+    <!-- Luck section -->
+    <div style="max-width:340px; margin:16px auto; text-align:left;">
+      <div style="background:linear-gradient(135deg,#1a1a2e,#1a2e1a); border:1px solid #a855f755; border-radius:14px; padding:14px;">
+        <div style="color:#c084fc; font-weight:bold; font-size:1.25rem; margin-bottom:8px; text-align:center;">Luck ☘️</div>
+        <div style="text-align:center; color:#aaa; font-size:0.85rem; margin-bottom:10px;">
+          Luck: <span id="shopLuckG" style="color:#22c55e;">0</span> ·
+          Super: <span id="shopLuckS" style="color:#ffd700;">0</span> ·
+          Mega: <span id="shopLuckM" style="color:#a855f7;">0</span>
+        </div>
+        <div id="luckPackages" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="font-size:0.72rem; color:#888; margin-top:10px; text-align:center;">* Спин кезінде автомат қолданылады · Демо</div>
+      </div>
+    </div>
+
+    <div style="color:#aaa; margin:18px 0 8px; font-size:0.95rem;">Кейіпкерлер</div>
+    <div class="skin-list" id="skinList"></div>
+    <button class="menu-btn" id="closeShopBtn">← Артқа</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game">
+    <div id="hud">
+      <div>Деңгей: <span id="levelDisp">1</span></div>
+      <div>⏱ <span id="timerDisp">0</span>с</div>
+      <div>Монета: <span id="coinsDisp">0</span></div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div style="display:flex; gap:10px; justify-content:center; margin-bottom:6px;">
+      <button id="useShieldBtn" style="padding:8px 14px; border-radius:10px; border:2px solid #3b82f6; background:#1e3a5f; color:#93c5fd; font-weight:bold; font-size:0.9rem;">🛡️ Щит <span id="hudShields">0</span></button>
+      <button id="useSpeedBtn" style="padding:8px 14px; border-radius:10px; border:2px solid #f97316; background:#3a2010; color:#fdba74; font-weight:bold; font-size:0.9rem;">⚡ Speed <span id="hudSpeeds">0</span></button>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn" id="btnUp">↑</button>
+      <button class="ctrl-btn" id="btnLeft">←</button>
+      <button class="ctrl-btn" id="btnDown">↓</button>
+      <button class="ctrl-btn" id="btnRight">→</button>
+    </div>
+  </div>
+
+  <!-- WIN OVERLAY -->
+  <div id="winOverlay">
+    <canvas id="confettiCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
+    <div style="position:relative; z-index:2;">
+      <h2 id="congratsTitle" style="font-size:2.4rem; color:#ffd700; margin-bottom:6px;">Жеңіс!</h2>
+      <p id="congratsText" style="font-size:1.15rem; color:#fbbf24; margin-bottom:12px;">Керемет!</p>
+      <div id="starsDisp" style="font-size:2.6rem; margin:10px 0; letter-spacing:6px;">★★★</div>
+      <p id="winTimeText" style="font-size:1.1rem; color:#aaa; margin-bottom:6px;">Уақыт: 0с</p>
+      <p id="winCoinsText" style="font-size:1.3rem;">+1 монета 🪙</p>
+      <button id="nextBtn">Келесі деңгей</button>
+    </div>
+  </div>
+
+  <!-- LOSE OVERLAY -->
+  <div id="loseOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); flex-direction:column; align-items:center; justify-content:center; z-index:20; text-align:center;">
+    <h2 style="font-size:2.2rem; color:#ef4444; margin-bottom:10px;">Ұсталдың!</h2>
+    <p style="font-size:1.2rem; margin-bottom:24px;" id="loseText">Сені қуып жетті!</p>
+    <button id="retryBtn" style="padding:14px 40px; font-size:1.3rem; background:#ef4444; color:white; border:none; border-radius:12px; font-weight:bold;">Қайта ойнау</button>
+  </div>
+
+  <!-- COUNTDOWN OVERLAY -->
+  <div id="countdownOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); flex-direction:column; align-items:center; justify-content:center; z-index:25; text-align:center; pointer-events:none;">
+    <div id="countdownText" style="font-size:5rem; font-weight:bold; color:#ffd700; text-shadow:0 0 30px #ffd700;">3</div>
+  </div>
+
+  <script>
+    // ========== STATE ==========
+    let coins = parseFloat(localStorage.getItem('labyrinth_coins') || '0');
+    if (isNaN(coins)) coins = 0;
+    let spinTokens = parseInt(localStorage.getItem('labyrinth_spins') || '0');
+    let shieldTokens = parseInt(localStorage.getItem('labyrinth_shields') || '0');
+    let speedTokens = parseInt(localStorage.getItem('labyrinth_speeds') || '0');
+    let luckGreen = parseInt(localStorage.getItem('labyrinth_luck_g') || '0');
+    let luckSuper = parseInt(localStorage.getItem('labyrinth_luck_s') || '0');
+    let luckMega = parseInt(localStorage.getItem('labyrinth_luck_m') || '0');
+    let shieldUntil = 0; // timestamp when shield ends
+    let speedUntil = 0;
+    let currentLevel = parseInt(localStorage.getItem('labyrinth_level') || '1');
+    if (currentLevel > 100) currentLevel = 100;
+
+    // Skins
+    const SKINS = {
+      yellow_square: { name: 'Сары шаршы', price: 0, color: '#ffd700', shape: 'square', border: '#ffaa00' },
+      red_square:    { name: 'Қызыл шаршы', price: 5, color: '#ef4444', shape: 'square', border: '#b91c1c' },
+      blue_square:   { name: 'Көк шаршы',   price: 8, color: '#3b82f6', shape: 'square', border: '#1d4ed8' },
+      yellow_circle: { name: 'Сары домалақ', price: 12, color: '#ffd700', shape: 'circle', border: '#ffaa00' },
+      green_square:  { name: 'Жасыл шаршы', price: 18, color: '#22c55e', shape: 'square', border: '#15803d' },
+      // Premium characters
+      dino:   { name: 'Динозавр 🦖', price: 35, color: '#4ade80', shape: 'dino', border: '#16a34a' },
+      car:    { name: 'Қызыл машина 🚗', price: 60, color: '#ef4444', shape: 'car', border: '#b91c1c' },
+      knight: { name: 'Ghost Knight 👻', price: 180, color: '#f8fafc', shape: 'knight', border: '#94a3b8' },
+      mario:  { name: 'Марио 🍄', price: 45, color: '#ef4444', shape: 'mario', border: '#b91c1c' },
+      plane:  { name: 'Ұшақ ✈️', price: 55, color: '#38bdf8', shape: 'plane', border: '#0284c7' }
+    };
+
+    let ownedSkins = JSON.parse(localStorage.getItem('labyrinth_owned') || '["yellow_square"]');
+    let selectedSkin = localStorage.getItem('labyrinth_skin') || 'yellow_square';
+    let noAds = localStorage.getItem('labyrinth_noads') === '1';
+
+    let maze = [];
+    let size = 11;
+    let player = { x: 1, y: 1 };
+    let enemy = { x: 1, y: 1, dir: 0, type: 'pacman' }; // type: pacman | trex | ufo | tank | none
+    let cellSize = 20;
+    let canvas, ctx;
+    let gameActive = false;
+    let enemyTimer = null;
+    let enemyMoveInterval = 400;
+    let neonAnimId = null;
+    let neonHue = 0;
+    let moveTrail = [];
+    let coinDots = []; // {x, y} collectible yellow dots worth 0.5 each
+    // Camera for intro cinematic
+    let cam = { scale: 1, x: 0, y: 0, active: false };
+
+    const ENEMY_TYPES = ['pacman', 'trex', 'ufo', 'tank', 'none']; // none = ешкім қумаитын деңгей
+
+    // Audio (Pac-Man chomp)
+    let audioCtx = null;
+    let lastChompTime = 0;
+    let soundEnabled = localStorage.getItem('labyrinth_sound') !== '0';
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {}
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChomp() {
+      if (!soundEnabled || !gameActive) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      // classic short "waka" style
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.08);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    // Difficulty & Timer & Stars
+    let difficulty = localStorage.getItem('labyrinth_diff') || 'normal';
+    let levelStartTime = 0;
+    let timerInterval = null;
+    let currentTimeSec = 0;
+
+    // Hold-to-move
+    let holdInterval = null;
+    let currentHoldDir = null;
+
+    // ========== DOM ==========
+    const menuEl = document.getElementById('menu');
+    const gameEl = document.getElementById('game');
+    const shopEl = document.getElementById('shop');
+    const winOverlay = document.getElementById('winOverlay');
+    const menuCoins = document.getElementById('menuCoins');
+    const menuLevel = document.getElementById('menuLevel');
+    const levelDisp = document.getElementById('levelDisp');
+    const coinsDisp = document.getElementById('coinsDisp');
+    const shopCoins = document.getElementById('shopCoins');
+    const skinList = document.getElementById('skinList');
+
+    canvas = document.getElementById('canvas');
+    ctx = canvas.getContext('2d');
+
+    // ========== HELPERS ==========
+    function getMazeSize(level) {
+      if (level <= 15) return 11;
+      if (level <= 35) return 15;
+      return 21;
+    }
+
+    function saveProgress() {
+      localStorage.setItem('labyrinth_coins', coins);
+      localStorage.setItem('labyrinth_spins', spinTokens);
+      localStorage.setItem('labyrinth_shields', shieldTokens);
+      localStorage.setItem('labyrinth_speeds', speedTokens);
+      localStorage.setItem('labyrinth_luck_g', luckGreen);
+      localStorage.setItem('labyrinth_luck_s', luckSuper);
+      localStorage.setItem('labyrinth_luck_m', luckMega);
+      localStorage.setItem('labyrinth_level', currentLevel);
+      localStorage.setItem('labyrinth_owned', JSON.stringify(ownedSkins));
+      localStorage.setItem('labyrinth_skin', selectedSkin);
+      localStorage.setItem('labyrinth_noads', noAds ? '1' : '0');
+      localStorage.setItem('labyrinth_diff', difficulty);
+    }
+
+    function getEnemyInterval() {
+      // v1.11: Pac-Man 1.5x faster on all difficulties
+      if (difficulty === 'easy') return 367;   // was 550
+      if (difficulty === 'hard') return 173;   // was 260
+      return 267; // normal, was 400
+    }
+
+    function getStars(timeSec, mazeSize) {
+      // thresholds scale a bit with maze size
+      const base = mazeSize <= 11 ? 18 : (mazeSize <= 15 ? 32 : 50);
+      if (timeSec <= base) return 3;
+      if (timeSec <= base * 1.7) return 2;
+      return 1;
+    }
+
+    function updateDiffButtons() {
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.diff === difficulty);
+      });
+    }
+
+    function updateUI() {
+      menuCoins.textContent = coins;
+      menuLevel.textContent = currentLevel;
+      levelDisp.textContent = currentLevel;
+      coinsDisp.textContent = coins;
+      shopCoins.textContent = coins;
+      const shopSpinsEl = document.getElementById('shopSpins');
+      if (shopSpinsEl) shopSpinsEl.textContent = spinTokens;
+      const ss = document.getElementById('shopShields');
+      if (ss) ss.textContent = shieldTokens;
+      const ssp = document.getElementById('shopSpeeds');
+      if (ssp) ssp.textContent = speedTokens;
+      const hs = document.getElementById('hudShields');
+      if (hs) hs.textContent = shieldTokens;
+      const hsp = document.getElementById('hudSpeeds');
+      if (hsp) hsp.textContent = speedTokens;
+      const lg = document.getElementById('shopLuckG');
+      if (lg) lg.textContent = luckGreen;
+      const ls = document.getElementById('shopLuckS');
+      if (ls) ls.textContent = luckSuper;
+      const lm = document.getElementById('shopLuckM');
+      if (lm) lm.textContent = luckMega;
+    }
+
+    // ========== SHOP ==========
+    const COIN_PACKS = [
+      { coins: 1,  price: '20.00₸' },
+      { coins: 5,  price: '60.00₸' },
+      { coins: 10, price: '180.00₸' },
+      { coins: 20, price: '240.00₸' },
+      { coins: 50, price: '590.00₸' }
+    ];
+
+    const SPIN_PACKS = [
+      { spins: 1,  price: 'add' },
+      { spins: 3,  price: '480.00₸' },
+      { spins: 6,  price: '790.00₸' },
+      { spins: 10, price: '1 290.00₸' }
+    ];
+    const SHIELD_PACKS = [
+      { n: 1,  price: '190.00₸' },
+      { n: 10, price: '990.00₸' },
+      { n: 25, price: '1 390.00₸' }
+    ];
+    const SPEED_PACKS = [
+      { n: 1,  price: '240.00₸' },
+      { n: 3,  price: '590.00₸' },
+      { n: 10, price: '1 990.00₸' }
+    ];
+    const LUCK_PACKS = [
+      { id: 'g', name: 'Luck ☘️', color: '#22c55e', price: '390.00₸' },
+      { id: 's', name: 'Super luck ☘️', color: '#ffd700', price: '990.00₸' },
+      { id: 'm', name: 'Mega luck ☘️', color: '#a855f7', price: '1 490.00₸' }
+    ];
+
+    function renderShop() {
+      skinList.innerHTML = '';
+
+      // Coin packages
+      const packContainer = document.getElementById('coinPackages');
+      if (packContainer) {
+        packContainer.innerHTML = '';
+        COIN_PACKS.forEach(pack => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#1a1a2e; padding:10px 14px; border-radius:10px;';
+          row.innerHTML = `
+            <div>
+              <span style="font-weight:bold; color:#ffd700;">+${pack.coins} монета</span>
+              <span style="color:#888; font-size:0.85rem; margin-left:8px;">${pack.price}</span>
+            </div>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'skin-btn buy';
+          btn.textContent = 'Сатып алу';
+          btn.style.padding = '6px 12px';
+          btn.onclick = () => {
+            coins += pack.coins;
+            saveProgress();
+            updateUI();
+            renderShop();
+            alert(`+${pack.coins} монета қосылды!\n(Демо нұсқа — нақты ақша алынбайды)`);
+          };
+          row.appendChild(btn);
+          packContainer.appendChild(row);
+        });
+      }
+
+      // Spin packages
+      const spinPackContainer = document.getElementById('spinPackages');
+      if (spinPackContainer) {
+        spinPackContainer.innerHTML = '';
+        SPIN_PACKS.forEach(pack => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#1a1a2e; padding:10px 14px; border-radius:10px;';
+          row.innerHTML = `
+            <div>
+              <span style="font-weight:bold; color:#22c55e;">+${pack.spins} spin</span>
+              <span style="color:#888; font-size:0.85rem; margin-left:8px;">${pack.price}</span>
+            </div>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'skin-btn buy';
+          btn.textContent = pack.price === 'add' ? 'Add' : 'Сатып алу';
+          btn.style.padding = '6px 12px';
+          btn.onclick = () => {
+            spinTokens += pack.spins;
+            saveProgress();
+            updateUI();
+            renderShop();
+            alert(`+${pack.spins} spin қосылды!\n(Демо нұсқа — нақты ақша алынбайды)`);
+          };
+          row.appendChild(btn);
+          spinPackContainer.appendChild(row);
+        });
+      }
+
+      // Shield packages
+      const shieldPackContainer = document.getElementById('shieldPackages');
+      if (shieldPackContainer) {
+        shieldPackContainer.innerHTML = '';
+        SHIELD_PACKS.forEach(pack => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#1a1a2e; padding:10px 14px; border-radius:10px;';
+          row.innerHTML = `<div><span style="font-weight:bold; color:#3b82f6;">+${pack.n} щит</span><span style="color:#888; font-size:0.85rem; margin-left:8px;">${pack.price}</span></div>`;
+          const btn = document.createElement('button');
+          btn.className = 'skin-btn buy';
+          btn.textContent = 'Сатып алу';
+          btn.style.padding = '6px 12px';
+          btn.onclick = () => {
+            shieldTokens += pack.n;
+            saveProgress();
+            updateUI();
+            renderShop();
+            alert(`+${pack.n} щит қосылды!\n(Демо)`);
+          };
+          row.appendChild(btn);
+          shieldPackContainer.appendChild(row);
+        });
+      }
+
+      // Speed packages
+      const speedPackContainer = document.getElementById('speedPackages');
+      if (speedPackContainer) {
+        speedPackContainer.innerHTML = '';
+        SPEED_PACKS.forEach(pack => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#1a1a2e; padding:10px 14px; border-radius:10px;';
+          row.innerHTML = `<div><span style="font-weight:bold; color:#f97316;">+${pack.n} speed</span><span style="color:#888; font-size:0.85rem; margin-left:8px;">${pack.price}</span></div>`;
+          const btn = document.createElement('button');
+          btn.className = 'skin-btn buy';
+          btn.textContent = 'Сатып алу';
+          btn.style.padding = '6px 12px';
+          btn.onclick = () => {
+            speedTokens += pack.n;
+            saveProgress();
+            updateUI();
+            renderShop();
+            alert(`+${pack.n} speed қосылды!\n(Демо)`);
+          };
+          row.appendChild(btn);
+          speedPackContainer.appendChild(row);
+        });
+      }
+
+      // Luck packages
+      const luckPackContainer = document.getElementById('luckPackages');
+      if (luckPackContainer) {
+        luckPackContainer.innerHTML = '';
+        LUCK_PACKS.forEach(pack => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:#1a1a2e; padding:10px 14px; border-radius:10px;';
+          row.innerHTML = `<div><span style="font-weight:bold; color:${pack.color};">${pack.name}</span><span style="color:#888; font-size:0.85rem; margin-left:8px;">${pack.price}</span></div>`;
+          const btn = document.createElement('button');
+          btn.className = 'skin-btn buy';
+          btn.textContent = 'Сатып алу';
+          btn.style.padding = '6px 12px';
+          btn.onclick = () => {
+            if (pack.id === 'g') luckGreen += 1;
+            else if (pack.id === 's') luckSuper += 1;
+            else luckMega += 1;
+            saveProgress();
+            updateUI();
+            renderShop();
+            alert(`${pack.name} қосылды!\n(Демо)`);
+          };
+          row.appendChild(btn);
+          luckPackContainer.appendChild(row);
+        });
+      }
+
+      // Characters
+      for (const [id, skin] of Object.entries(SKINS)) {
+        const owned = ownedSkins.includes(id);
+        const selected = selectedSkin === id;
+
+        const card = document.createElement('div');
+        card.className = 'skin-card' + (selected ? ' selected' : '');
+
+        const preview = document.createElement('div');
+        preview.className = 'skin-preview' + (['circle', 'dino', 'knight', 'mario', 'plane'].includes(skin.shape) ? ' circle' : '');
+        preview.style.background = skin.color;
+        preview.style.border = `3px solid ${skin.border}`;
+        if (['dino', 'car', 'knight', 'mario', 'plane'].includes(skin.shape)) {
+          preview.style.display = 'flex';
+          preview.style.alignItems = 'center';
+          preview.style.justifyContent = 'center';
+          preview.style.fontSize = '1.3rem';
+          if (skin.shape === 'dino') preview.textContent = '🦖';
+          if (skin.shape === 'car') preview.textContent = '🚗';
+          if (skin.shape === 'knight') preview.textContent = '👻';
+          if (skin.shape === 'mario') preview.textContent = '🍄';
+          if (skin.shape === 'plane') preview.textContent = '✈️';
+        }
+
+        const info = document.createElement('div');
+        info.className = 'skin-info';
+        info.innerHTML = `<div class="name">${skin.name}</div>
+                          <div class="price">${skin.price === 0 ? 'Тегін' : skin.price + ' монета'}</div>`;
+
+        const btn = document.createElement('button');
+        btn.className = 'skin-btn';
+
+        if (selected) {
+          btn.classList.add('equipped');
+          btn.textContent = 'Таңдалған';
+          btn.disabled = true;
+        } else if (owned) {
+          btn.classList.add('select');
+          btn.textContent = 'Таңдау';
+          btn.onclick = () => {
+            selectedSkin = id;
+            saveProgress();
+            renderShop();
+          };
+        } else {
+          btn.classList.add('buy');
+          btn.textContent = 'Сатып алу';
+          btn.onclick = () => {
+            if (coins >= skin.price) {
+              coins -= skin.price;
+              ownedSkins.push(id);
+              selectedSkin = id;
+              saveProgress();
+              updateUI();
+              renderShop();
+            } else {
+              alert('Монета жеткіліксіз!');
+            }
+          };
+        }
+
+        card.appendChild(preview);
+        card.appendChild(info);
+        card.appendChild(btn);
+        skinList.appendChild(card);
+      }
+
+      // No ADS card
+      const noAdsCard = document.createElement('div');
+      noAdsCard.className = 'skin-card noads-card';
+      noAdsCard.innerHTML = `
+        <div class="skin-preview" style="background:#a855f7; border-radius:10px; display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🚫</div>
+        <div class="skin-info">
+          <div class="name">No ADS</div>
+          <div class="price">${noAds ? 'Белсенді ✅' : '50 монета'}</div>
+        </div>
+      `;
+      const noAdsBtn = document.createElement('button');
+      noAdsBtn.className = 'skin-btn';
+      if (noAds) {
+        noAdsBtn.classList.add('equipped');
+        noAdsBtn.textContent = 'Белсенді';
+        noAdsBtn.disabled = true;
+      } else {
+        noAdsBtn.classList.add('buy');
+        noAdsBtn.textContent = 'Сатып алу';
+        noAdsBtn.onclick = () => {
+          if (coins >= 50) {
+            coins -= 50;
+            noAds = true;
+            saveProgress();
+            updateUI();
+            renderShop();
+            alert('Жарнама өшірілді! (Бұл ойыннан жарнама әуелден жоқ еді 😄)');
+          } else {
+            alert('Монета жеткіліксіз! (50 монета керек)');
+          }
+        };
+      }
+      noAdsCard.appendChild(noAdsBtn);
+      skinList.appendChild(noAdsCard);
+    }
+
+    // ========== MAZE GENERATION ==========
+    function generateMaze(s) {
+      const m = Array.from({ length: s }, () => Array(s).fill(1));
+
+      function carve(x, y) {
+        m[y][x] = 0;
+        const dirs = [[0, -2], [0, 2], [-2, 0], [2, 0]].sort(() => Math.random() - 0.5);
+        for (const [dx, dy] of dirs) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx > 0 && nx < s - 1 && ny > 0 && ny < s - 1 && m[ny][nx] === 1) {
+            m[y + dy / 2][x + dx / 2] = 0;
+            carve(nx, ny);
+          }
+        }
+      }
+
+      carve(1, 1);
+      m[1][1] = 0;
+      m[s - 2][s - 2] = 0;
+      return m;
+    }
+
+    // ========== DRAW ==========
+    function draw() {
+      if (!maze.length) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Camera transform (for intro cinematic)
+      ctx.save();
+      if (cam.active) {
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.scale(cam.scale, cam.scale);
+        ctx.translate(-cam.x, -cam.y);
+      }
+
+      // Neon color (cycles through hues)
+      const neonColor = `hsl(${neonHue}, 100%, 60%)`;
+      const neonGlow = `hsl(${neonHue}, 100%, 70%)`;
+
+      // Draw paths first (dark)
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (maze[y][x] === 0) {
+            ctx.fillStyle = '#0d0d1a';
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize + 1, cellSize + 1);
+          }
+        }
+      }
+
+      // Draw walls with neon glow effect
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = neonGlow;
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (maze[y][x] === 1) {
+            // Outer glow / neon border
+            ctx.fillStyle = neonColor;
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize + 1, cellSize + 1);
+
+            // Inner darker core so it looks like neon tubes
+            ctx.fillStyle = '#0a0a18';
+            const inset = Math.max(2, Math.floor(cellSize * 0.22));
+            ctx.fillRect(
+              x * cellSize + inset,
+              y * cellSize + inset,
+              cellSize - inset * 2 + 1,
+              cellSize - inset * 2 + 1
+            );
+          }
+        }
+      }
+
+      ctx.shadowBlur = 0; // reset
+
+      // Collectible yellow dots (0.5 coin each)
+      for (const d of coinDots) {
+        const dx = d.x * cellSize + cellSize / 2;
+        const dy = d.y * cellSize + cellSize / 2;
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(dx, dy, Math.max(3, cellSize * 0.12), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff8';
+        ctx.beginPath();
+        ctx.arc(dx - 1, dy - 1, Math.max(1.2, cellSize * 0.04), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Start flag 🏁 at beginning
+      const startX = 1 * cellSize + cellSize / 2;
+      const startY = 1 * cellSize + cellSize / 2;
+      ctx.font = `${Math.floor(cellSize * 0.7)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = '#fff';
+      ctx.fillText('🏁', startX, startY);
+      ctx.shadowBlur = 0;
+
+      // Exit — Trophy 🏆
+      const exitX = (size - 2) * cellSize + cellSize / 2;
+      const exitY = (size - 2) * cellSize + cellSize / 2;
+      ctx.font = `${Math.floor(cellSize * 0.75)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#ffd700';
+      ctx.fillText('🏆', exitX, exitY);
+      ctx.shadowBlur = 0;
+
+      // Movement trail effect
+      for (let i = moveTrail.length - 1; i >= 0; i--) {
+        const t = moveTrail[i];
+        t.life -= 0.08;
+        if (t.life <= 0) {
+          moveTrail.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = t.life * 0.5;
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, (cellSize * 0.2) * t.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Player
+      const skin = SKINS[selectedSkin] || SKINS.yellow_square;
+      const px = player.x * cellSize;
+      const py = player.y * cellSize;
+      const pad = 3;
+      const w = cellSize - pad * 2;
+      const cx = px + cellSize / 2;
+      const cy = py + cellSize / 2;
+
+      ctx.fillStyle = skin.color;
+      ctx.strokeStyle = skin.border;
+      ctx.lineWidth = 2;
+
+      if (skin.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, w / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (skin.shape === 'dino') {
+        // Simple cute dino
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 2, w * 0.4, w * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx + w * 0.2, cy - w * 0.1, w * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+        // spikes
+        ctx.fillStyle = '#16a34a';
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 5 - 2, cy - w * 0.22);
+          ctx.lineTo(cx + i * 5, cy - w * 0.42);
+          ctx.lineTo(cx + i * 5 + 2, cy - w * 0.22);
+          ctx.fill();
+        }
+        // eye
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(cx + w * 0.26, cy - w * 0.12, 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (skin.shape === 'car') {
+        // Simple red car
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(px + pad, py + pad + 5, w, w - 8);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(px + pad + 3, py + pad + 2, w - 6, w * 0.32);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(px + pad + 5, py + pad + 4, w * 0.28, 3);
+        ctx.fillRect(px + pad + w * 0.55, py + pad + 4, w * 0.28, 3);
+      } else if (skin.shape === 'knight') {
+        // Simple knight
+        ctx.fillStyle = '#1e1e2e';
+        ctx.beginPath();
+        ctx.moveTo(cx - w * 0.32, cy + w * 0.08);
+        ctx.quadraticCurveTo(cx, cy + w * 0.5, cx + w * 0.32, cy + w * 0.08);
+        ctx.lineTo(cx + w * 0.22, cy - 2);
+        ctx.lineTo(cx - w * 0.22, cy - 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(cx, cy - w * 0.12, w * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        // horns
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy - w * 0.3);
+        ctx.quadraticCurveTo(cx - 14, cy - w * 0.6, cx - 5, cy - w * 0.48);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 6, cy - w * 0.3);
+        ctx.quadraticCurveTo(cx + 14, cy - w * 0.6, cx + 5, cy - w * 0.48);
+        ctx.stroke();
+        // eyes
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(cx - 4, cy - w * 0.12, 2.2, 0, Math.PI * 2);
+        ctx.arc(cx + 4, cy - w * 0.12, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (skin.shape === 'mario') {
+        // Simple Mario
+        // body (red)
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx - w * 0.28, cy - w * 0.05, w * 0.56, w * 0.45);
+        // overalls (blue)
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(cx - w * 0.28, cy + w * 0.15, w * 0.56, w * 0.25);
+        // head
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(cx, cy - w * 0.22, w * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        // hat
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx - w * 0.3, cy - w * 0.42, w * 0.6, w * 0.18);
+        // eyes
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(cx - 3, cy - w * 0.24, 1.8, 0, Math.PI * 2);
+        ctx.arc(cx + 3, cy - w * 0.24, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (skin.shape === 'plane') {
+        // Simple airplane
+        ctx.fillStyle = '#38bdf8';
+        // body
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, w * 0.42, w * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // wings
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(cx - w * 0.1, cy);
+        ctx.lineTo(cx - w * 0.35, cy - w * 0.35);
+        ctx.lineTo(cx + w * 0.1, cy);
+        ctx.lineTo(cx - w * 0.35, cy + w * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        // tail
+        ctx.beginPath();
+        ctx.moveTo(cx + w * 0.25, cy);
+        ctx.lineTo(cx + w * 0.42, cy - w * 0.22);
+        ctx.lineTo(cx + w * 0.35, cy);
+        ctx.lineTo(cx + w * 0.42, cy + w * 0.22);
+        ctx.closePath();
+        ctx.fill();
+        // window
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(cx - w * 0.15, cy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // square
+        ctx.fillRect(px + pad, py + pad, w, w);
+        ctx.strokeRect(px + pad, py + pad, w, w);
+      }
+
+      // Shield aura (blue circle)
+      if (Date.now() < shieldUntil) {
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.7 + 0.3 * Math.sin(Date.now() / 120);
+        ctx.beginPath();
+        ctx.arc(cx, cy, cellSize * 0.48, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // ========== ENEMY DRAW ==========
+      if (enemy.type !== 'none') {
+        const ex = enemy.x * cellSize + cellSize / 2;
+        const ey = enemy.y * cellSize + cellSize / 2;
+        const er = (cellSize - 6) / 2;
+
+        if (enemy.type === 'pacman') {
+          // Classic Pac-Man with opening mouth
+          const mouthPhase = Math.sin(Date.now() / 120);
+          const mouthAngle = 0.08 + 0.47 * (0.5 + 0.5 * mouthPhase);
+          let startAngle, endAngle;
+          if (enemy.dir === 0) { startAngle = mouthAngle; endAngle = Math.PI * 2 - mouthAngle; }
+          else if (enemy.dir === 1) { startAngle = Math.PI / 2 + mouthAngle; endAngle = Math.PI / 2 - mouthAngle + Math.PI * 2; }
+          else if (enemy.dir === 2) { startAngle = Math.PI + mouthAngle; endAngle = Math.PI - mouthAngle; }
+          else { startAngle = -Math.PI / 2 + mouthAngle; endAngle = -Math.PI / 2 - mouthAngle + Math.PI * 2; }
+          ctx.fillStyle = '#ffd700';
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.arc(ex, ey, er, startAngle, endAngle, false);
+          ctx.closePath();
+          ctx.fill();
+        } else if (enemy.type === 'trex') {
+          // Brown T-Rex with red eyes (slightly bigger)
+          const s = er * 1.15;
+          ctx.fillStyle = '#92400e';
+          ctx.beginPath();
+          ctx.ellipse(ex, ey + 2, s * 0.9, s * 0.75, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // head
+          ctx.beginPath();
+          ctx.arc(ex + s * 0.45, ey - s * 0.2, s * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          // jaw
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(ex + s * 0.5, ey + s * 0.05, s * 0.55, s * 0.25);
+          // red eyes
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(ex + s * 0.55, ey - s * 0.3, 3, 0, Math.PI * 2);
+          ctx.fill();
+          // spikes
+          ctx.fillStyle = '#78350f';
+          for (let i = -1; i <= 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(ex + i * 6 - 3, ey - s * 0.5);
+            ctx.lineTo(ex + i * 6, ey - s * 0.85);
+            ctx.lineTo(ex + i * 6 + 3, ey - s * 0.5);
+            ctx.fill();
+          }
+        } else if (enemy.type === 'ufo') {
+          // Purple UFO with green alien
+          // saucer
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.ellipse(ex, ey + 2, er * 1.1, er * 0.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // dome
+          ctx.fillStyle = '#c084fc';
+          ctx.beginPath();
+          ctx.arc(ex, ey - 2, er * 0.55, Math.PI, 0);
+          ctx.fill();
+          // green alien
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.arc(ex, ey - 4, er * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          // eyes
+          ctx.fillStyle = '#111';
+          ctx.beginPath();
+          ctx.arc(ex - 3, ey - 5, 1.8, 0, Math.PI * 2);
+          ctx.arc(ex + 3, ey - 5, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          // lights
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(ex - er * 0.6, ey + 2, 2, 0, Math.PI * 2);
+          ctx.arc(ex, ey + 4, 2, 0, Math.PI * 2);
+          ctx.arc(ex + er * 0.6, ey + 2, 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (enemy.type === 'tank') {
+          // T-26 style tank
+          // body
+          ctx.fillStyle = '#4b5563';
+          ctx.fillRect(ex - er * 0.9, ey - er * 0.25, er * 1.8, er * 0.7);
+          // turret
+          ctx.fillStyle = '#374151';
+          ctx.beginPath();
+          ctx.arc(ex, ey - er * 0.1, er * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+          // barrel
+          ctx.fillStyle = '#1f2937';
+          ctx.fillRect(ex + er * 0.2, ey - er * 0.25, er * 0.9, er * 0.22);
+          // tracks
+          ctx.fillStyle = '#111';
+          ctx.fillRect(ex - er * 0.95, ey + er * 0.35, er * 1.9, er * 0.28);
+          // hatch
+          ctx.fillStyle = '#6b7280';
+          ctx.beginPath();
+          ctx.arc(ex - 2, ey - er * 0.15, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore(); // end camera transform
+    }
+
+    // ========== PATHFINDING (BFS) ==========
+    function findNextStepTowardPlayer() {
+      const start = { x: enemy.x, y: enemy.y };
+      const target = { x: player.x, y: player.y };
+      if (start.x === target.x && start.y === target.y) return null;
+
+      const queue = [{ x: start.x, y: start.y, path: [] }];
+      const visited = new Set([`${start.x},${start.y}`]);
+      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        for (const [dx, dy] of dirs) {
+          const nx = cur.x + dx;
+          const ny = cur.y + dy;
+          const key = `${nx},${ny}`;
+          if (nx < 0 || nx >= size || ny < 0 || ny >= size) continue;
+          if (maze[ny][nx] === 1 || visited.has(key)) continue;
+          const newPath = cur.path.concat([{ x: nx, y: ny }]);
+          if (nx === target.x && ny === target.y) {
+            return newPath[0]; // first step
+          }
+          visited.add(key);
+          queue.push({ x: nx, y: ny, path: newPath });
+        }
+      }
+      return null; // no path
+    }
+
+    function moveEnemy() {
+      if (!gameActive || enemy.type === 'none') return;
+      const next = findNextStepTowardPlayer();
+      if (next) {
+        if (next.x > enemy.x) enemy.dir = 0;
+        else if (next.y > enemy.y) enemy.dir = 1;
+        else if (next.x < enemy.x) enemy.dir = 2;
+        else if (next.y < enemy.y) enemy.dir = 3;
+
+        enemy.x = next.x;
+        enemy.y = next.y;
+        draw();
+        if (enemy.x === player.x && enemy.y === player.y) {
+          handleCatch();
+        }
+      }
+    }
+
+    function handleCatch() {
+      if (Date.now() < shieldUntil) {
+        // shield saves once
+        shieldUntil = 0;
+        // bounce enemy one step back if possible
+        draw();
+        return;
+      }
+      onLose();
+    }
+
+    let chompTimer = null;
+
+    function startEnemy() {
+      stopEnemy();
+      if (enemy.type === 'none') return; // quiet level
+
+      enemyMoveInterval = getEnemyInterval();
+      enemyTimer = setInterval(moveEnemy, enemyMoveInterval);
+
+      // only Pac-Man makes waka sound
+      if (enemy.type === 'pacman') {
+        if (chompTimer) clearInterval(chompTimer);
+        chompTimer = setInterval(() => {
+          if (gameActive) playChomp();
+        }, 220);
+      }
+    }
+
+    function stopEnemy() {
+      if (enemyTimer) {
+        clearInterval(enemyTimer);
+        enemyTimer = null;
+      }
+      if (chompTimer) {
+        clearInterval(chompTimer);
+        chompTimer = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      levelStartTime = Date.now();
+      currentTimeSec = 0;
+      const timerDisp = document.getElementById('timerDisp');
+      if (timerDisp) timerDisp.textContent = '0';
+      timerInterval = setInterval(() => {
+        currentTimeSec = Math.floor((Date.now() - levelStartTime) / 1000);
+        if (timerDisp) timerDisp.textContent = currentTimeSec;
+      }, 250);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startNeonAnim() {
+      stopNeonAnim();
+      if (localStorage.getItem('labyrinth_neon') === '0') {
+        // still draw once without animation
+        neonHue = 200;
+        draw();
+        return;
+      }
+      function loop() {
+        if (!gameActive) return;
+        neonHue = (neonHue + 1.2) % 360;
+        draw();
+        neonAnimId = requestAnimationFrame(loop);
+      }
+      neonAnimId = requestAnimationFrame(loop);
+    }
+
+    function stopNeonAnim() {
+      if (neonAnimId) {
+        cancelAnimationFrame(neonAnimId);
+        neonAnimId = null;
+      }
+    }
+
+    // ========== MOVE ==========
+    function tryMove(dx, dy) {
+      if (!gameActive) return false;
+      const nx = player.x + dx;
+      const ny = player.y + dy;
+
+      if (nx >= 0 && nx < size && ny >= 0 && ny < size && maze[ny][nx] === 0) {
+        // add trail particle at old position
+        moveTrail.push({
+          x: player.x * cellSize + cellSize / 2,
+          y: player.y * cellSize + cellSize / 2,
+          life: 1.0
+        });
+        if (moveTrail.length > 12) moveTrail.shift();
+
+        player.x = nx;
+        player.y = ny;
+
+        // collect yellow dots (+0.5 coin)
+        for (let i = coinDots.length - 1; i >= 0; i--) {
+          if (coinDots[i].x === player.x && coinDots[i].y === player.y) {
+            coinDots.splice(i, 1);
+            coins = Math.round((coins + 0.5) * 10) / 10;
+            saveProgress();
+            updateUI();
+          }
+        }
+
+        draw();
+
+        // collision after player move
+        if (enemy.x === player.x && enemy.y === player.y) {
+          handleCatch();
+          return true;
+        }
+
+        if (player.x === size - 2 && player.y === size - 2) {
+          playWinCinematic();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function startHold(dx, dy) {
+      stopHold();
+      currentHoldDir = { dx, dy };
+      tryMove(dx, dy);
+      const interval = Date.now() < speedUntil ? 70 : 150; // speed boost = faster steps
+      holdInterval = setInterval(() => {
+        if (currentHoldDir) tryMove(currentHoldDir.dx, currentHoldDir.dy);
+      }, interval);
+    }
+
+    function stopHold() {
+      if (holdInterval) {
+        clearInterval(holdInterval);
+        holdInterval = null;
+      }
+      currentHoldDir = null;
+      document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('held'));
+    }
+
+    function getCoinReward(level) {
+      if (level >= 100) return 12;
+      if (level >= 67) return 8;
+      if (level >= 32) return 4;
+      if (level >= 7) return 2;
+      return 1;
+    }
+
+    const CONGRATS = [
+      { title: 'Керемет!', text: 'Сен нағыз чемпионсың! 🏆' },
+      { title: 'Жеңіс!', text: 'Тамаша ойнадың! 🔥' },
+      { title: 'Супер!', text: 'Pac-Man-ды жеңдің! 😎' },
+      { title: 'Браво!', text: 'Лабиринт сенің қолыңда! 💪' },
+      { title: 'Урааа!', text: 'Тағы бір деңгей өтті! 🎉' },
+      { title: 'Күшті!', text: 'Жұлдыздарың жарқырап тұр! ⭐' },
+      { title: 'Алақай!', text: 'Сен ең жылдамсың! ⚡' }
+    ];
+
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function startConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      if (!c) return;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const ctx2 = c.getContext('2d');
+      confettiParticles = [];
+      const colors = ['#ffd700', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ec4899'];
+      for (let i = 0; i < 80; i++) {
+        confettiParticles.push({
+          x: Math.random() * c.width,
+          y: Math.random() * c.height - c.height,
+          r: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: 2 + Math.random() * 4,
+          tilt: Math.random() * 10,
+          tiltSpeed: 0.05 + Math.random() * 0.1
+        });
+      }
+      function anim() {
+        ctx2.clearRect(0, 0, c.width, c.height);
+        confettiParticles.forEach(p => {
+          p.y += p.speed;
+          p.tilt += p.tiltSpeed;
+          ctx2.fillStyle = p.color;
+          ctx2.beginPath();
+          ctx2.ellipse(p.x + Math.sin(p.tilt) * 8, p.y, p.r, p.r * 0.6, p.tilt, 0, Math.PI * 2);
+          ctx2.fill();
+          if (p.y > c.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * c.width;
+          }
+        });
+        confettiAnimId = requestAnimationFrame(anim);
+      }
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      anim();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+    }
+
+    function playWinCinematic() {
+      if (!gameActive) return;
+      gameActive = false;
+      stopHold();
+      stopEnemy();
+      stopTimer();
+
+      // Camera orbits around the player then ends
+      const px = player.x * cellSize + cellSize / 2;
+      const py = player.y * cellSize + cellSize / 2;
+      cam.active = true;
+      const duration = 2200;
+      const start = performance.now();
+      const radius = cellSize * 2.2;
+
+      function orbit(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const angle = t * Math.PI * 2; // full circle
+        cam.scale = 1.15 + 0.25 * Math.sin(t * Math.PI); // slight zoom pulse
+        cam.x = px + Math.cos(angle) * radius * (1 - t * 0.5);
+        cam.y = py + Math.sin(angle) * radius * (1 - t * 0.5);
+        draw();
+        if (t < 1) {
+          requestAnimationFrame(orbit);
+        } else {
+          cam.active = false;
+          cam.scale = 1;
+          cam.x = 0;
+          cam.y = 0;
+          onWin();
+        }
+      }
+      requestAnimationFrame(orbit);
+    }
+
+    function onWin() {
+      gameActive = false;
+      stopHold();
+      stopEnemy();
+      stopNeonAnim();
+      stopTimer();
+
+      const timeSec = currentTimeSec;
+      const stars = getStars(timeSec, size);
+      const reward = getCoinReward(currentLevel);
+
+      coins += reward;
+      currentLevel = Math.min(currentLevel + 1, 100);
+      saveProgress();
+      updateUI();
+
+      // Random congratulations
+      const msg = CONGRATS[Math.floor(Math.random() * CONGRATS.length)];
+      document.getElementById('congratsTitle').textContent = msg.title;
+      document.getElementById('congratsText').textContent = msg.text;
+
+      // stars display
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('starsDisp').textContent = starStr;
+      document.getElementById('starsDisp').style.color = stars === 3 ? '#ffd700' : (stars === 2 ? '#f59e0b' : '#94a3b8');
+      document.getElementById('winTimeText').textContent = `Уақыт: ${timeSec}с`;
+      document.getElementById('winCoinsText').textContent = `+${reward} монета 🪙`;
+      winOverlay.style.display = 'flex';
+      startConfetti();
+    }
+
+    function onLose() {
+      gameActive = false;
+      stopHold();
+      stopEnemy();
+      stopNeonAnim();
+      stopTimer();
+      const names = {
+        pacman: 'Pac-Man сені қуып жетті! 🟡',
+        trex: 'T-Rex сені қуып жетті! 🦖',
+        ufo: 'НЛО сені ұстап алды! 👽',
+        tank: 'T-26 танкі сені қуып жетті! 🛡️'
+      };
+      document.getElementById('loseText').textContent = names[enemy.type] || 'Сені қуып жетті!';
+      document.getElementById('loseOverlay').style.display = 'flex';
+    }
+
+    // ========== START LEVEL ==========
+    function startLevel() {
+      size = getMazeSize(currentLevel);
+      maze = generateMaze(size);
+
+      // Scatter small yellow coin dots on path cells (0.5 coin each)
+      coinDots = [];
+      const pathCells = [];
+      for (let y = 1; y < size - 1; y++) {
+        for (let x = 1; x < size - 1; x++) {
+          if (maze[y][x] === 0 && !(x === size - 2 && y === size - 2) && !(x === 1 && y === 1)) {
+            pathCells.push({ x, y });
+          }
+        }
+      }
+      // place ~25–35% of path cells as dots
+      const count = Math.max(5, Math.floor(pathCells.length * 0.28));
+      for (let i = pathCells.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pathCells[i], pathCells[j]] = [pathCells[j], pathCells[i]];
+      }
+      coinDots = pathCells.slice(0, count);
+
+      // Random enemy type (including chance of no enemy)
+      const randomType = ENEMY_TYPES[Math.floor(Math.random() * ENEMY_TYPES.length)];
+      enemy = { x: 1, y: 1, dir: 0, type: randomType };
+
+      // Player appears a little ahead of Pac-Man
+      player = { x: 1, y: 1 };
+      // Move player 4–6 steps into the maze so Pac-Man is truly behind
+      const stepsAhead = Math.min(5, Math.floor(size / 3));
+      let stepsTaken = 0;
+      const visited = new Set(['1,1']);
+      const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+
+      while (stepsTaken < stepsAhead) {
+        let moved = false;
+        // Prefer moving right or down first (into the maze)
+        for (const [dx, dy] of dirs) {
+          const nx = player.x + dx;
+          const ny = player.y + dy;
+          const key = `${nx},${ny}`;
+          if (nx > 0 && nx < size - 1 && ny > 0 && ny < size - 1 &&
+              maze[ny][nx] === 0 && !visited.has(key)) {
+            player.x = nx;
+            player.y = ny;
+            visited.add(key);
+            stepsTaken++;
+            moved = true;
+            break;
+          }
+        }
+        if (!moved) break; // no more space
+      }
+
+      const maxW = Math.min(window.innerWidth * 0.96, 500);
+      const maxH = window.innerHeight * 0.52;
+      cellSize = Math.floor(Math.min(maxW, maxH) / size);
+      canvas.width = cellSize * size;
+      canvas.height = cellSize * size;
+
+      updateUI();
+      gameActive = false;
+      winOverlay.style.display = 'none';
+      document.getElementById('loseOverlay').style.display = 'none';
+      document.getElementById('countdownOverlay').style.display = 'none';
+      moveTrail = [];
+      shieldUntil = 0;
+      speedUntil = 0;
+      stopEnemy();
+      stopTimer();
+      stopNeonAnim();
+
+      // ===== Camera intro (top-down → fly to player) =====
+      const targetX = player.x * cellSize + cellSize / 2;
+      const targetY = player.y * cellSize + cellSize / 2;
+      const mazeCenterX = (size * cellSize) / 2;
+      const mazeCenterY = (size * cellSize) / 2;
+
+      cam.active = true;
+      cam.scale = 0.35; // start zoomed out (from above)
+      cam.x = mazeCenterX;
+      cam.y = mazeCenterY;
+      draw();
+
+      const introDuration = 1800; // ms
+      const introStart = performance.now();
+
+      function animateCamera(now) {
+        const t = Math.min(1, (now - introStart) / introDuration);
+        // ease-out cubic
+        const e = 1 - Math.pow(1 - t, 3);
+
+        cam.scale = 0.35 + (1 - 0.35) * e;
+        cam.x = mazeCenterX + (targetX - mazeCenterX) * e;
+        cam.y = mazeCenterY + (targetY - mazeCenterY) * e;
+        draw();
+
+        if (t < 1) {
+          requestAnimationFrame(animateCamera);
+        } else {
+          // settle to normal 2D
+          cam.active = false;
+          cam.scale = 1;
+          cam.x = 0;
+          cam.y = 0;
+          draw();
+          startCountdown();
+        }
+      }
+      requestAnimationFrame(animateCamera);
+    }
+
+    function startCountdown() {
+      const cdOverlay = document.getElementById('countdownOverlay');
+      const cdText = document.getElementById('countdownText');
+      cdOverlay.style.display = 'flex';
+      const steps = ['3', '2', '1', 'GO!'];
+      let step = 0;
+
+      function nextCount() {
+        if (step < steps.length) {
+          cdText.textContent = steps[step];
+          cdText.style.color = step === 3 ? '#22c55e' : '#ffd700';
+          cdText.style.fontSize = step === 3 ? '4rem' : '5rem';
+          step++;
+          setTimeout(nextCount, step === 4 ? 450 : 650);
+        } else {
+          cdOverlay.style.display = 'none';
+          gameActive = true;
+          startEnemy();
+          startNeonAnim();
+          startTimer();
+        }
+      }
+      nextCount();
+    }
+
+    // ========== EVENT LISTENERS ==========
+    document.getElementById('playBtn').addEventListener('click', () => {
+      ensureAudio(); // unlock sound on mobile
+      menuEl.style.display = 'none';
+      shopEl.style.display = 'none';
+      gameEl.style.display = 'flex';
+      startLevel();
+    });
+
+    document.getElementById('shopBtn').addEventListener('click', () => {
+      menuEl.style.display = 'none';
+      shopEl.style.display = 'block';
+      renderShop();
+      updateUI();
+    });
+
+    document.getElementById('closeShopBtn').addEventListener('click', () => {
+      shopEl.style.display = 'none';
+      menuEl.style.display = 'block';
+      updateUI();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Барлық прогресті нөлдеу керек пе? (монета, деңгей, кейіпкерлер, спин, щит, speed)')) {
+        coins = 0;
+        spinTokens = 0;
+        shieldTokens = 0;
+        speedTokens = 0;
+        luckGreen = 0;
+        luckSuper = 0;
+        luckMega = 0;
+        currentLevel = 1;
+        ownedSkins = ['yellow_square'];
+        selectedSkin = 'yellow_square';
+        noAds = false;
+        saveProgress();
+        updateUI();
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      stopConfetti();
+      winOverlay.style.display = 'none';
+      startLevel();
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      document.getElementById('loseOverlay').style.display = 'none';
+      startLevel();
+    });
+
+    // Settings
+    const settingsEl = document.getElementById('settings');
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      menuEl.style.display = 'none';
+      settingsEl.style.display = 'block';
+      updateDiffButtons();
+      const neonT = document.getElementById('neonToggle');
+      if (neonT) neonT.checked = localStorage.getItem('labyrinth_neon') !== '0';
+      const soundT = document.getElementById('soundToggle');
+      if (soundT) soundT.checked = soundEnabled;
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsEl.style.display = 'none';
+      menuEl.style.display = 'block';
+    });
+    document.getElementById('neonToggle').addEventListener('change', (e) => {
+      localStorage.setItem('labyrinth_neon', e.target.checked ? '1' : '0');
+    });
+    document.getElementById('soundToggle').addEventListener('change', (e) => {
+      soundEnabled = e.target.checked;
+      localStorage.setItem('labyrinth_sound', soundEnabled ? '1' : '0');
+      if (soundEnabled) ensureAudio();
+    });
+
+    // Hold-to-move buttons
+    function setupHoldButton(id, dx, dy) {
+      const btn = document.getElementById(id);
+      const start = (e) => {
+        e.preventDefault();
+        btn.classList.add('held');
+        startHold(dx, dy);
+      };
+      const end = (e) => {
+        e.preventDefault();
+        stopHold();
+      };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    }
+
+    setupHoldButton('btnUp', 0, -1);
+    setupHoldButton('btnDown', 0, 1);
+    setupHoldButton('btnLeft', -1, 0);
+    setupHoldButton('btnRight', 1, 0);
+
+    // Keyboard
+    window.addEventListener('keydown', (e) => {
+      if (!gameActive) return;
+      if (['ArrowUp', 'w', 'W'].includes(e.key)) startHold(0, -1);
+      if (['ArrowDown', 's', 'S'].includes(e.key)) startHold(0, 1);
+      if (['ArrowLeft', 'a', 'A'].includes(e.key)) startHold(-1, 0);
+      if (['ArrowRight', 'd', 'D'].includes(e.key)) startHold(1, 0);
+    });
+    window.addEventListener('keyup', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'W', 's', 'S', 'a', 'A', 'd', 'D'].includes(e.key)) {
+        stopHold();
+      }
+    });
+
+    // Improved swipe on canvas
+    let touchStartX = 0, touchStartY = 0;
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (!gameActive) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (Math.max(absX, absY) < 25) return;
+
+      if (absX > absY) {
+        tryMove(dx > 0 ? 1 : -1, 0);
+      } else {
+        tryMove(0, dy > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Prevent page scroll
+    document.body.addEventListener('touchmove', (e) => {
+      if (gameEl.style.display === 'flex') e.preventDefault();
+    }, { passive: false });
+
+    // Difficulty buttons
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        difficulty = btn.dataset.diff;
+        saveProgress();
+        updateDiffButtons();
+      });
+    });
+
+    // ========== SPIN WHEEL ==========
+    // 16 segments — white only ONCE (Mythic)
+    // green x6, blue x4, red x3, yellow x2, white x1
+    const SPIN_COLORS = [
+      '#22c55e', '#3b82f6', '#ef4444', '#22c55e',
+      '#ffd700', '#22c55e', '#3b82f6', '#ef4444',
+      '#22c55e', '#3b82f6', '#f8fafc', '#22c55e',
+      '#ffd700', '#ef4444', '#3b82f6', '#22c55e'
+    ];
+    const SPIN_REWARDS = {
+      '#22c55e': 40,   // Жасыл — Uncommon
+      '#3b82f6': 100,  // Көк — Rare
+      '#ef4444': 160,  // Қызыл — Epic
+      '#ffd700': 200,  // Сары — Legendary
+      '#f8fafc': 500   // Ақ — Mythic (only 1)
+    };
+    const SPIN_NAMES = {
+      '#22c55e': 'Жасыл (Uncommon)',
+      '#3b82f6': 'Көк (Rare)',
+      '#ef4444': 'Қызыл (Epic)',
+      '#ffd700': 'Сары (Legendary)',
+      '#f8fafc': 'Ақ (Mythic) ✨'
+    };
+
+    let spinAngle = 0;
+    let isSpinning = false;
+    const spinCanvas = document.getElementById('spinCanvas');
+    const spinCtx = spinCanvas.getContext('2d');
+
+    function drawWheel(angle) {
+      const cx = 140, cy = 140, r = 130;
+      const seg = (Math.PI * 2) / 16;
+      spinCtx.clearRect(0, 0, 280, 280);
+      for (let i = 0; i < 16; i++) {
+        const a0 = angle + i * seg - Math.PI / 2;
+        const a1 = a0 + seg;
+        spinCtx.beginPath();
+        spinCtx.moveTo(cx, cy);
+        spinCtx.arc(cx, cy, r, a0, a1);
+        spinCtx.closePath();
+        spinCtx.fillStyle = SPIN_COLORS[i];
+        spinCtx.fill();
+        spinCtx.strokeStyle = '#111';
+        spinCtx.lineWidth = 2;
+        spinCtx.stroke();
+      }
+      // center circle
+      spinCtx.beginPath();
+      spinCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+      spinCtx.fillStyle = '#1a1a2e';
+      spinCtx.fill();
+      spinCtx.strokeStyle = '#ffd700';
+      spinCtx.lineWidth = 2;
+      spinCtx.stroke();
+    }
+
+    function getFreeSpinAvailable() {
+      const last = parseInt(localStorage.getItem('labyrinth_last_spin') || '0');
+      return Date.now() - last >= 3600000; // 1 hour
+    }
+
+    function canSpin() {
+      return getFreeSpinAvailable() || spinTokens > 0;
+    }
+
+    function updateSpinTimerInfo() {
+      const info = document.getElementById('spinTimerInfo');
+      const btn = document.getElementById('doSpinBtn');
+      if (getFreeSpinAvailable()) {
+        info.textContent = `Тегін спин дайын!  |  Спин: ${spinTokens}`;
+        info.style.color = '#22c55e';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else if (spinTokens > 0) {
+        info.textContent = `Спин токен: ${spinTokens}`;
+        info.style.color = '#22c55e';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        const last = parseInt(localStorage.getItem('labyrinth_last_spin') || '0');
+        const left = Math.ceil((3600000 - (Date.now() - last)) / 60000);
+        info.textContent = `Келесі тегін: ${left} мин  |  Спин: 0`;
+        info.style.color = '#aaa';
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+      }
+    }
+
+    function openSpin() {
+      document.getElementById('spinModal').style.display = 'flex';
+      drawWheel(spinAngle);
+      updateSpinTimerInfo();
+    }
+
+    function closeSpin() {
+      if (isSpinning) return;
+      document.getElementById('spinModal').style.display = 'none';
+    }
+
+    function pickSpinIndexWithLuck() {
+      // Consume best available luck
+      let tier = 0; // 0 none, 1 green, 2 super, 3 mega
+      if (luckMega > 0) { luckMega -= 1; tier = 3; }
+      else if (luckSuper > 0) { luckSuper -= 1; tier = 2; }
+      else if (luckGreen > 0) { luckGreen -= 1; tier = 1; }
+      if (tier > 0) saveProgress();
+
+      // Weight by color quality
+      // white=mythic, yellow=legendary, red=epic, blue=rare, green=uncommon
+      const weights = SPIN_COLORS.map(c => {
+        if (c === '#f8fafc') return tier === 3 ? 12 : tier === 2 ? 5 : tier === 1 ? 2 : 1;
+        if (c === '#ffd700') return tier === 3 ? 10 : tier === 2 ? 6 : tier === 1 ? 3 : 1;
+        if (c === '#ef4444') return tier === 3 ? 6 : tier === 2 ? 4 : tier === 1 ? 2 : 1;
+        if (c === '#3b82f6') return tier >= 1 ? 2 : 1;
+        return 1; // green
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < 16; i++) {
+        r -= weights[i];
+        if (r <= 0) return { idx: i, tier };
+      }
+      return { idx: 0, tier };
+    }
+
+    function doSpin() {
+      if (isSpinning || !canSpin()) return;
+
+      // use free spin first, otherwise spend a token
+      const usedFree = getFreeSpinAvailable();
+      if (usedFree) {
+        localStorage.setItem('labyrinth_last_spin', Date.now().toString());
+      } else {
+        spinTokens -= 1;
+        saveProgress();
+      }
+
+      isSpinning = true;
+      document.getElementById('doSpinBtn').disabled = true;
+
+      const { idx: targetIdx, tier: luckTier } = pickSpinIndexWithLuck();
+      updateUI();
+
+      const duration = 2700 + Math.random() * 500; // 2.7–3.2 sec
+      const extraTurns = 4 + Math.random() * 3;
+      const seg = (Math.PI * 2) / 16;
+      // land so that targetIdx is under the top pointer
+      // pointer at top: we need (2PI - norm) / seg = targetIdx
+      // norm = 2PI - targetIdx * seg  (approx center of segment)
+      const targetNorm = (Math.PI * 2 - (targetIdx + 0.5) * seg + Math.PI * 2) % (Math.PI * 2);
+      const startAngle = spinAngle;
+      const currentNorm = ((startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let delta = (targetNorm - currentNorm + Math.PI * 2) % (Math.PI * 2);
+      const totalRotate = extraTurns * Math.PI * 2 + delta;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // ease-out
+        const e = 1 - Math.pow(1 - t, 3);
+        spinAngle = startAngle + totalRotate * e;
+        drawWheel(spinAngle);
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const idx = targetIdx; // predetermined by luck-weighted pick
+          const color = SPIN_COLORS[idx];
+          const reward = SPIN_REWARDS[color] || 1;
+          const name = SPIN_NAMES[color] || 'Түс';
+
+          coins += reward;
+          saveProgress();
+          updateUI();
+          updateSpinTimerInfo();
+
+          const luckNote = luckTier === 3 ? '\n☘️ Mega luck қолданылды!' : luckTier === 2 ? '\n☘️ Super luck қолданылды!' : luckTier === 1 ? '\n☘️ Luck қолданылды!' : '';
+          alert(`${name} түс түсті!\n+${reward} монета 🪙${luckNote}`);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    document.getElementById('spinMenuBtn').addEventListener('click', openSpin);
+    document.getElementById('closeSpinBtn').addEventListener('click', closeSpin);
+    document.getElementById('doSpinBtn').addEventListener('click', doSpin);
+
+    // Shield & Speed activate
+    document.getElementById('useShieldBtn').addEventListener('click', () => {
+      if (!gameActive) return;
+      if (Date.now() < shieldUntil) return; // already active
+      if (shieldTokens <= 0) {
+        alert('Щит жоқ! Shop-тан сатып ал.');
+        return;
+      }
+      shieldTokens -= 1;
+      shieldUntil = Date.now() + 10000; // 10 sec
+      saveProgress();
+      updateUI();
+      draw();
+    });
+    document.getElementById('useSpeedBtn').addEventListener('click', () => {
+      if (!gameActive) return;
+      if (Date.now() < speedUntil) return;
+      if (speedTokens <= 0) {
+        alert('Speed жоқ! Shop-тан сатып ал.');
+        return;
+      }
+      speedTokens -= 1;
+      speedUntil = Date.now() + 8000; // 8 sec faster movement
+      saveProgress();
+      updateUI();
+    });
+
+    // Init
+    updateUI();
+    updateDiffButtons();
+  </script>
+</body>
+</html>
